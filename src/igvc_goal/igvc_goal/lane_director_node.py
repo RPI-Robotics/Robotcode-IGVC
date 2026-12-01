@@ -55,6 +55,7 @@ class LaneDirectorNode(Node):
         self.declare_parameter("min_x_m", 0.5)
         self.declare_parameter("max_x_m", 6.0)
         self.declare_parameter("max_abs_y_m", 3.0)
+        self.declare_parameter("fit_degree", 2)
 
         # Clustering lane points into line pieces
         self.declare_parameter("cluster_cell_m", 0.15)      # grid cell size for grouping points
@@ -318,29 +319,25 @@ class LaneDirectorNode(Node):
         center_y = float(np.clip(center_y, -max_center_y, max_center_y))
 
         return lookahead, center_y
-
+    
     def estimate_y_at_x(self, points: np.ndarray, x_query: float) -> Optional[float]:
         """
-        Fit y = m*x + b and evaluate y at x_query.
+        Fit a quadratic lane boundary and evaluate it at x_query.
         """
-        if len(points) < 2:
+        if len(points) < 3 or len(np.unique(points[:, 0])) < 3:
             return None
 
-        x = points[:, 0]
+        x = points[:, 0] - x_query
         y = points[:, 1]
 
         try:
-            m, b = np.polyfit(x, y, deg=1)
-        except Exception:
+            coefficients = np.polyfit(x, y, deg=2)
+            y_query = np.polyval(coefficients, 0.0)
+        except (ValueError, np.linalg.LinAlgError):
             return None
 
-        y_query = m * x_query + b
-
-        if not math.isfinite(y_query):
-            return None
-
-        return float(y_query)
-
+        return float(y_query) if math.isfinite(y_query) else None
+    
     def base_goal_to_map_pose(self, goal_base_xy: Tuple[float, float]) -> Optional[PoseStamped]:
         """
         Transform a base_link-frame goal point into map frame and create PoseStamped.
