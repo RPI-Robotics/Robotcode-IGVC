@@ -32,7 +32,8 @@ class LaneDirectorNode(Node):
     Core idea:
       - Transform lane points into base_link.
       - Use points in front of robot.
-      - Split points into left and right lane groups by y position.
+      - Cluster points into connected line pieces; drop small (junk) clusters.
+      - Label each cluster left/right by its y nearest the robot.
       - Fit simple y = m*x + b lines.
       - Pick a centered goal ahead of the robot.
       - Transform that goal into map frame.
@@ -54,7 +55,11 @@ class LaneDirectorNode(Node):
         self.declare_parameter("min_x_m", 0.5)
         self.declare_parameter("max_x_m", 6.0)
         self.declare_parameter("max_abs_y_m", 3.0)
-        self.declare_parameter("side_split_y_m", 0.15)
+
+        # Clustering lane points into line pieces
+        self.declare_parameter("cluster_cell_m", 0.15)      # grid cell size for grouping points
+        self.declare_parameter("cluster_gap_cells", 1)      # empty cells allowed between pieces of one cluster
+        self.declare_parameter("min_cluster_points", 60)    # smaller clusters are treated as junk
 
         # Lane geometry fallback
         self.declare_parameter("nominal_lane_width_m", 1.2)
@@ -194,6 +199,85 @@ class LaneDirectorNode(Node):
             [2*(x*z - y*w),     2*(y*z + x*w),     1 - 2*(x*x + y*y)],
         ], dtype=np.float32)
 
+    def cluster_points(self, points: np.ndarray) -> np.ndarray:
+        """
+        Group lane points into connected pieces on a 2D (x, y) grid.
+
+        Returns one cluster id per point; -1 means the point is in a cluster
+        smaller than min_cluster_points (treated as junk).
+        """
+        cell_size = float(self.get_parameter("cluster_cell_m").value)
+        gap = int(self.get_parameter("cluster_gap_cells").value)
+        min_points = int(self.get_parameter("min_cluster_points").value)
+
+        labels = np.full(len(points), -1, dtype=np.int64)
+        if len(points) == 0:
+            return labels
+
+        # 1. Snap each point to a grid cell, and find the unique occupied cells.
+        point_ij = np.floor(points[:, :2] / cell_size).astype(np.int64)
+        cells, point_cell = np.unique(point_ij, axis=0, return_inverse=True)
+        point_cell = point_cell.ravel()  # index into `cells` for each point
+        cells = [tuple(c) for c in cells.tolist()]
+        cell_lookup = {c: k for k, c in enumerate(cells)}
+
+        # 2. Cells within `reach` of each other (in x and y) count as connected.
+        reach = 1 + gap
+        offsets = [
+            (di, dj)
+            for di in range(-reach, reach + 1)
+            for dj in range(-reach, reach + 1)
+            if (di, dj) != (0, 0)
+        ]
+
+        # 3. Flood-fill: give every connected group of cells its own cluster id.
+        cell_cluster = np.full(len(cells), -1, dtype=np.int64)
+        n_clusters = 0
+        for start in range(len(cells)):
+            if cell_cluster[start] != -1:
+                continue
+            cell_cluster[start] = n_clusters
+            stack = [start]
+            while stack:
+                i, j = cells[stack.pop()]
+                for di, dj in offsets:
+                    neighbor = cell_lookup.get((i + di, j + dj))
+                    if neighbor is not None and cell_cluster[neighbor] == -1:
+                        cell_cluster[neighbor] = n_clusters
+                        stack.append(neighbor)
+            n_clusters += 1
+
+        # 4. Map back to points, and mark clusters that are too small as junk.
+        labels = cell_cluster[point_cell]
+        cluster_sizes = np.bincount(labels, minlength=n_clusters)
+        labels[cluster_sizes[labels] < min_points] = -1
+        return labels
+
+    @staticmethod
+    def assign_sides(points: np.ndarray, labels: np.ndarray) -> np.ndarray:
+        """
+        Label each point +1 (left line), -1 (right line), or 0 (junk).
+
+        A whole cluster gets one side, decided by where it is nearest the robot:
+        the mean y of its points with the smallest x. No line is fitted, so
+        curvature farther out does not affect the decision.
+        """
+        sides = np.zeros(len(points), dtype=np.int64)
+
+        for cluster_id in np.unique(labels[labels >= 0]):
+            in_cluster = labels == cluster_id
+            cluster_x = points[in_cluster, 0]
+            cluster_y = points[in_cluster, 1]
+
+            # The 10% of the cluster closest to the robot (in x), at least 5 points.
+            n_near = max(5, len(cluster_x) // 10)
+            near = np.argsort(cluster_x)[:n_near]
+            near_y = float(np.mean(cluster_y[near]))
+
+            sides[in_cluster] = 1 if near_y > 0.0 else -1
+
+        return sides
+
     def compute_center_goal(self, points_base: np.ndarray) -> Optional[Tuple[float, float]]:
         """
         Returns a goal point in base_link frame: (x_goal, y_goal).
@@ -203,14 +287,16 @@ class LaneDirectorNode(Node):
             return None
 
         lookahead = float(self.get_parameter("lookahead_distance_m").value)
-        side_split = float(self.get_parameter("side_split_y_m").value)
         nominal_width = float(self.get_parameter("nominal_lane_width_m").value)
         max_center_y = float(self.get_parameter("max_center_y_m").value)
         min_side_points = int(self.get_parameter("min_points_per_side").value)
 
-        # Split lane points.
-        left = points_base[points_base[:, 1] > side_split]
-        right = points_base[points_base[:, 1] < -side_split]
+        # Group points into line pieces, then give each whole piece a side.
+        # Junk (small clusters) gets side 0 and is dropped.
+        labels = self.cluster_points(points_base)
+        sides = self.assign_sides(points_base, labels)
+        left = points_base[sides == 1]
+        right = points_base[sides == -1]
 
         left_y = self.estimate_y_at_x(left, lookahead) if len(left) >= min_side_points else None
         right_y = self.estimate_y_at_x(right, lookahead) if len(right) >= min_side_points else None
