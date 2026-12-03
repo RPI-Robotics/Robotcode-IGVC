@@ -110,3 +110,6 @@ c_cpp_properties.json
 # ROS stuff
 install
 log
+
+# ROS bag recordings
+bags
