@@ -49,13 +49,13 @@
     "3D!c8db6n": {
       "cameraState": {
         "perspective": true,
-        "distance": 7.94428636915336,
-        "phi": 55.21594684386717,
-        "thetaOffset": -15.946843853823166,
+        "distance": 6.811232525745161,
+        "phi": 73.75415282394255,
+        "thetaOffset": -0.9966777408740397,
         "targetOffset": [
-          -0.8062210888194543,
-          0.8763985182581107,
-          -8.411886666528613e-17
+          -0.3740309236237225,
+          1.419388097179084,
+          -8.843616880235772e-17
         ],
         "target": [
           0,
@@ -103,6 +103,24 @@
           "colorField": "rgb",
           "colorMode": "rgb",
           "colorMap": "turbo"
+        },
+        "/local_costmap/costmap": {
+          "visible": true
+        },
+        "/global_costmap/costmap": {
+          "visible": true
+        },
+        "/plan": {
+          "visible": false
+        },
+        "/plan_smoothed": {
+          "visible": false
+        },
+        "/global_costmap/published_footprint": {
+          "visible": true
+        },
+        "/local_costmap/published_footprint": {
+          "visible": true
         }
       },
       "layers": {
@@ -140,7 +158,8 @@
       "imageMode": {}
     },
     "RawMessages!13hwcz2": {
-      "defaultExpanded": false
+      "defaultExpanded": false,
+      "topicPath": "/plan"
     },
     "Image!45a15px": {
       "cameraState": {
