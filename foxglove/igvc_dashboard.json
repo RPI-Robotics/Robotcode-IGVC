@@ -48,18 +48,19 @@
     },
     "3D!c8db6n": {
       "cameraState": {
-        "distance": 12.604988194489747,
         "perspective": true,
-        "phi": 62.990033222595166,
+        "distance": 7.94428636915336,
+        "phi": 55.21594684386717,
+        "thetaOffset": -15.946843853823166,
+        "targetOffset": [
+          -0.8062210888194543,
+          0.8763985182581107,
+          -8.411886666528613e-17
+        ],
         "target": [
           0,
           0,
           0
-        ],
-        "targetOffset": [
-          -1.8161014674368527,
-          -0.12295757648490728,
-          1.0458703635418122e-16
         ],
         "targetOrientation": [
           0,
@@ -67,7 +68,6 @@
           0,
           1
         ],
-        "thetaOffset": 72.55813953488621,
         "fovy": 45,
         "near": 0.5,
         "far": 5000
@@ -75,7 +75,36 @@
       "followMode": "follow-pose",
       "scene": {},
       "transforms": {},
-      "topics": {},
+      "topics": {
+        "/zed/zed_node/rgb/color/rect/image/compressed": {
+          "visible": false,
+          "frameLocked": true,
+          "cameraInfoTopic": "/zed/zed_node/rgb/color/rect/image/camera_info",
+          "distance": 1,
+          "planarProjectionFactor": 0,
+          "renderMode": "default",
+          "projectionFrameId": "base_link",
+          "color": "#ffffff",
+          "rectifyImage": true,
+          "pointSize": 1.5,
+          "syncModeEnabled": false
+        },
+        "/zed/zed_node/rgb/color/rect/image/camera_info": {
+          "visible": false
+        },
+        "/scan": {
+          "visible": true,
+          "colorField": "intensity",
+          "colorMode": "colormap",
+          "colorMap": "turbo"
+        },
+        "/zed/zed_node/point_cloud/cloud_registered": {
+          "visible": true,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo"
+        }
+      },
       "layers": {
         "grid": {
           "visible": true,
