@@ -48,19 +48,18 @@
     },
     "3D!c8db6n": {
       "cameraState": {
-        "perspective": true,
         "distance": 6.811232525745161,
+        "perspective": true,
         "phi": 73.75415282394255,
-        "thetaOffset": -0.9966777408740397,
-        "targetOffset": [
-          -0.3740309236237225,
-          1.419388097179084,
-          -8.843616880235772e-17
-        ],
         "target": [
           0,
           0,
           0
+        ],
+        "targetOffset": [
+          -0.3740309236237225,
+          1.419388097179084,
+          -8.843616880235772e-17
         ],
         "targetOrientation": [
           0,
@@ -68,6 +67,7 @@
           0,
           1
         ],
+        "thetaOffset": -0.9966777408740397,
         "fovy": 45,
         "near": 0.5,
         "far": 5000
@@ -157,10 +157,6 @@
       "synchronize": false,
       "imageMode": {}
     },
-    "RawMessages!13hwcz2": {
-      "defaultExpanded": false,
-      "topicPath": "/plan"
-    },
     "Image!45a15px": {
       "cameraState": {
         "distance": 20,
@@ -205,6 +201,20 @@
       "imageMode": {
         "imageTopic": "/lanes/debug_image"
       }
+    },
+    "RawMessages!13hwcz2": {
+      "defaultExpanded": false,
+      "topicPath": "/plan"
+    },
+    "button.Button!2dvko6q": {
+      "foxglovePanelTitle": "Enable/Disable",
+      "outputMode": "publisher",
+      "name": "/button",
+      "buttonMode": "toggle",
+      "activeColor": "#10B981",
+      "inactiveColor": "#9e9e9e",
+      "activeText": "",
+      "inactiveText": ""
     }
   },
   "globalVariables": {},
@@ -213,16 +223,20 @@
     "speed": 1
   },
   "layout": {
-    "first": {
-      "first": "Image!25ixg4z",
-      "second": "3D!c8db6n",
-      "direction": "column"
-    },
+    "direction": "row",
+    "first": "button.Button!2dvko6q",
     "second": {
-      "first": "Image!45a15px",
-      "second": "RawMessages!13hwcz2",
-      "direction": "column"
-    },
-    "direction": "row"
+      "first": {
+        "first": "Image!25ixg4z",
+        "second": "3D!c8db6n",
+        "direction": "column"
+      },
+      "second": {
+        "first": "Image!45a15px",
+        "second": "RawMessages!13hwcz2",
+        "direction": "column"
+      },
+      "direction": "row"
+    }
   }
 }
