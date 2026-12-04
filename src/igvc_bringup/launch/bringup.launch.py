@@ -15,6 +15,8 @@ def generate_launch_description():
     sim_world = LaunchConfiguration('sim_world')
     use_slam = LaunchConfiguration('use_slam')
     use_nav = LaunchConfiguration('use_nav')
+    use_teleop = LaunchConfiguration('use_teleop')
+    teleop_config_fp = LaunchConfiguration('teleop_config_fp')
     
     launch_args = [
         DeclareLaunchArgument(
@@ -43,6 +45,16 @@ def generate_launch_description():
             default_value='true', 
             description='Launch Nav2'
         ),
+        DeclareLaunchArgument(
+            'use_teleop',
+            default_value='false',
+            description='Start teleop control with teleop_twist_joy'
+        ),
+        DeclareLaunchArgument(
+            'teleop_config_fp',
+            default_value=get_path('igvc_bringup','config','xbox_sxbt.config.yaml'),
+            description='Path to the configuration used for teleop'
+        ),
     ]
     
     estop = get_launch_file('igvc_estop', 'igvc_estop.launch.py', launch_arguments={'use_sim_gpio': use_sim}.items())
@@ -53,7 +65,7 @@ def generate_launch_description():
     slam = get_launch_file('igvc_slam', 'dual_ekf.launch.py', condition=IfCondition(use_slam))
     cv = get_launch_file('igvc_cv', 'igvc_cv.launch.py')
     nav = get_launch_file('igvc_nav', 'igvc_nav.launch.py', condition=IfCondition(use_nav))
-
+    teleop = get_launch_file('teleop_twist_joy', 'teleop-launch.py', condition=IfCondition(use_teleop), launch_arguments={'config_filepath':teleop_config_fp, 'joy_vel':"/teleop/cmd_vel", 'publish_stamped_twist':'true'}.items())
     
     return LaunchDescription([
         *launch_args,
@@ -65,4 +77,5 @@ def generate_launch_description():
         slam,
         cv,
         nav,
+        teleop
     ])
