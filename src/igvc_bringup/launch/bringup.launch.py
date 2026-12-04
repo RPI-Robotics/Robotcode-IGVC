@@ -53,7 +53,7 @@ def generate_launch_description():
     slam = get_launch_file('igvc_slam', 'igvc_slam.launch.py', condition=IfCondition(use_slam))
     cv = get_launch_file('igvc_cv', 'igvc_cv.launch.py')
     nav = get_launch_file('igvc_nav', 'igvc_nav.launch.py', condition=IfCondition(use_nav))
-
+    teleop = get_launch_file('teleop_twist_joy', 'teleop-launch.py', launch_arguments={'config_filepath':"/home/rpirobotemp/xbox.config.yaml", 'joy_vel':"/teleop/cmd_vel", 'publish_stamped_twist':'true'}.items())
     
     return LaunchDescription([
         *launch_args,
@@ -61,8 +61,9 @@ def generate_launch_description():
         description,
         simulation,
         control,
-        real_hardware,
+#        real_hardware,
         slam,
         cv,
         nav,
+        teleop
     ])

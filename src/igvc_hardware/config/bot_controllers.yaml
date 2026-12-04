@@ -38,7 +38,7 @@ bot_drive_controller:
     pose_covariance_diagonal : [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
     twist_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
 
-    open_loop: true # TODO eventually make false, but keep true for initial sims
+    open_loop: false # TODO eventually make false, but keep true for initial sims
     position_feedback: false # TODO we don't have sensors implemented atm
 
     enable_odom_tf: true # Whether to publish the transformation between the odom & base frame IDs
