@@ -73,6 +73,7 @@ class GpioEStop(Node):
             import RPi.GPIO as GPIO
             self.GPIO = GPIO
             GPIO.setwarnings(False)
+            
             GPIO.setmode(GPIO.BOARD if self.mode == "BOARD" else GPIO.BCM)
 
             GPIO.setup(self.pin, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
