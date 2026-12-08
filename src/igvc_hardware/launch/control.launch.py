@@ -28,6 +28,7 @@ def generate_launch_description():
         condition = UnlessCondition(use_sim),
         parameters=[robot_controllers], # TODO in the ODrive botwheel explorer example, the description contents are also passed in here.
         remappings=[("~/robot_description", "/robot_description"),], 
+        name="controller_manager" 
     )
     robot_controller_spawner = get_node("controller_manager", "spawner",
         arguments=["bot_drive_controller", "--controller-manager", "/controller_manager", "--switch-timeout", "20.0"],

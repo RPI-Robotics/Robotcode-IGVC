@@ -8,3 +8,6 @@
 [submodule "ISAAC-Assets"]
 	path = ISAAC-Assets
 	url = https://github.com/RPI-Robotics/ISAAC-Assets.git
+[submodule "src/ros_odrive"]
+	path = src/ros_odrive
+	url = https://github.com/RPI-Robotics/ros_odrive.git
